@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acesso — Moraes Services</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="fita-led"></div>
+
+  <main class="tela-auth">
+    <section class="caixa-auth">
+      <h1>Moraes Services</h1>
+      <p class="subtitulo" id="subtitulo">Organize seus serviços e gastos em um só lugar.</p>
+
+      <!-- Escolha entre as duas opções -->
+      <div class="abas" id="abas">
+        <button type="button" id="aba-cadastro" class="ativa">Log in<small>Ainda não tenho conta</small></button>
+        <button type="button" id="aba-entrar">Entrar<small>Já tenho conta</small></button>
+      </div>
+
+      <p class="mensagem-erro" id="erro" role="alert"></p>
+
+      <!-- LOG IN (primeiro acesso) e ENTRAR (já tem conta) -->
+      <form id="form-auth" novalidate>
+        <div class="campo" id="campo-nome">
+          <label for="nome">Nome</label>
+          <input type="text" id="nome" autocomplete="name" placeholder="Seu nome ou da sua empresa">
+        </div>
+
+        <div class="campo">
+          <label for="email">Email</label>
+          <input type="email" id="email" autocomplete="email" placeholder="voce@email.com" required>
+        </div>
+
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <input type="password" id="senha" autocomplete="current-password" placeholder="Mínimo de 8 caracteres, com letras e números" required>
+        </div>
+
+        <div class="campo" id="campo-confirmar">
+          <label for="confirmar">Confirmar senha</label>
+          <input type="password" id="confirmar" autocomplete="new-password" placeholder="Digite a senha de novo">
+        </div>
+
+        <button type="submit" class="btn btn-largo" id="btn-enviar">Cadastrar</button>
+        <p class="link-linha" id="linha-esqueci">
+          <button type="button" class="link-botao" id="btn-esqueci">Esqueci minha senha</button>
+        </p>
+      </form>
+
+      <!-- ESQUECI MINHA SENHA -->
+      <form id="form-esqueci" novalidate hidden>
+        <p class="aviso">Digite seu email, o código de recuperação que você recebeu ao se cadastrar e escolha uma nova senha.</p>
+        <div class="campo">
+          <label for="esq-email">Email</label>
+          <input type="email" id="esq-email" autocomplete="email" required>
+        </div>
+        <div class="campo">
+          <label for="esq-codigo">Código de recuperação</label>
+          <input type="text" id="esq-codigo" placeholder="XXXX-XXXX-XXXX" autocomplete="off" required>
+        </div>
+        <div class="campo">
+          <label for="esq-senha">Nova senha</label>
+          <input type="password" id="esq-senha" autocomplete="new-password" required>
+        </div>
+        <div class="campo">
+          <label for="esq-confirmar">Confirmar nova senha</label>
+          <input type="password" id="esq-confirmar" autocomplete="new-password" required>
+        </div>
+        <button type="submit" class="btn btn-largo">Redefinir senha</button>
+        <p class="link-linha"><button type="button" class="link-botao" id="btn-voltar">Voltar para Entrar</button></p>
+      </form>
+
+      <!-- CÓDIGO DE RECUPERAÇÃO (mostrado uma vez) -->
+      <div id="painel-codigo" hidden>
+        <p class="aviso" id="texto-codigo"></p>
+        <p class="codigo-recuperacao" id="codigo-recuperacao"></p>
+        <p class="aviso">Anote em um lugar seguro. Ele não será mostrado de novo e é a única forma de recuperar a senha.</p>
+        <button type="button" class="btn btn-largo" id="btn-continuar">Anotei, continuar</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    // Se já estiver logado, vai direto para o site
+    if (Sessao.atual()) window.location.href = "servicos.html";
+
+    let modo = "cadastro";
+    const $ = (id) => document.getElementById(id);
+    const erro = $("erro");
+
+    function mostrarErro(msg) { erro.textContent = msg || ""; }
+
+    function trocarModo(novo) {
+      modo = novo;
+      $("aba-cadastro").classList.toggle("ativa", novo === "cadastro");
+      $("aba-entrar").classList.toggle("ativa", novo === "entrar");
+      $("campo-nome").hidden = novo !== "cadastro";
+      $("campo-confirmar").hidden = novo !== "cadastro";
+      $("linha-esqueci").hidden = novo !== "entrar";
+      $("senha").autocomplete = novo === "cadastro" ? "new-password" : "current-password";
+      $("btn-enviar").textContent = novo === "cadastro" ? "Cadastrar" : "Entrar";
+      mostrarErro("");
+    }
+
+    function mostrarTela(qual) {
+      $("abas").hidden = qual !== "auth";
+      $("form-auth").hidden = qual !== "auth";
+      $("form-esqueci").hidden = qual !== "esqueci";
+      $("painel-codigo").hidden = qual !== "codigo";
+      mostrarErro("");
+    }
+
+    $("aba-cadastro").addEventListener("click", () => trocarModo("cadastro"));
+    $("aba-entrar").addEventListener("click", () => trocarModo("entrar"));
+    $("btn-esqueci").addEventListener("click", () => { $("esq-email").value = $("email").value; mostrarTela("esqueci"); });
+    $("btn-voltar").addEventListener("click", () => { mostrarTela("auth"); trocarModo("entrar"); });
+
+    let destinoAposCodigo = "servicos.html";
+    function exibirCodigo(codigo, texto, destino) {
+      $("texto-codigo").textContent = texto;
+      $("codigo-recuperacao").textContent = codigo;
+      destinoAposCodigo = destino;
+      mostrarTela("codigo");
+    }
+    $("btn-continuar").addEventListener("click", () => {
+      if (destinoAposCodigo === "entrar") { mostrarTela("auth"); trocarModo("entrar"); }
+      else window.location.href = destinoAposCodigo;
+    });
+
+    // LOG IN (novo cadastro) e ENTRAR
+    $("form-auth").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nome = $("nome").value;
+      const email = $("email").value;
+      const senha = $("senha").value;
+
+      if (!/^\S+@\S+\.\S+$/.test(email)) return mostrarErro("Digite um email válido.");
+
+      if (modo === "cadastro") {
+        if (!nome.trim()) return mostrarErro("Digite seu nome.");
+        const erroSenha = Seguranca.validarSenha(senha);
+        if (erroSenha) return mostrarErro(erroSenha);
+        if (senha !== $("confirmar").value) return mostrarErro("As senhas não são iguais.");
+
+        const r = await Sessao.cadastrar(nome, email, senha);
+        if (r.erro) return mostrarErro(r.erro);   // "Email já existente"
+        exibirCodigo(r.codigo, "Conta criada! Este é o seu código de recuperação de senha:", "servicos.html");
+      } else {
+        if (!senha) return mostrarErro("Digite sua senha.");
+        const msg = await Sessao.entrar(email, senha);
+        if (msg) return mostrarErro(msg);
+        window.location.href = "servicos.html";
+      }
+    });
+
+    // ESQUECI MINHA SENHA
+    $("form-esqueci").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = $("esq-email").value;
+      const nova = $("esq-senha").value;
+      if (!/^\S+@\S+\.\S+$/.test(email)) return mostrarErro("Digite um email válido.");
+      if (nova !== $("esq-confirmar").value) return mostrarErro("As senhas não são iguais.");
+
+      const r = await Sessao.redefinirSenha(email, $("esq-codigo").value, nova);
+      if (r.erro) return mostrarErro(r.erro);
+      e.target.reset();
+      exibirCodigo(r.codigo, "Senha alterada! O código antigo não vale mais. Seu novo código de recuperação:", "entrar");
+    });
+
+    trocarModo("cadastro");
+  </script>
+</body>
+</html>
