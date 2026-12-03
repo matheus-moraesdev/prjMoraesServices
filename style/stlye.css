@@ -1,0 +1,318 @@
+/* ==========================================================
+   VARIÁVEIS — mude aqui para trocar cores e fontes do site todo
+   ========================================================== */
+:root {
+  --fundo: #f3f4f6;
+  --superficie: #ffffff;
+  --texto: #1b2030;
+  --texto-suave: #5d6578;
+  --borda: #d9dce4;
+  --primaria: #243b6b;
+  --primaria-hover: #1a2c52;
+
+  /* Cores dos status */
+  --pendente-fundo: #fff4c2;
+  --pendente-borda: #e0b800;
+  --pendente-texto: #6b5500;
+  --concluido-fundo: #d6f5de;
+  --concluido-borda: #2e9e4f;
+  --concluido-texto: #14532d;
+  --atraso-fundo: #fdd9d7;
+  --atraso-borda: #d93025;
+  --atraso-texto: #7f1d1d;
+
+  --raio: 10px;
+  --fonte: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--fonte);
+  background: var(--fundo);
+  color: var(--texto);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+h1, h2, h3 { line-height: 1.2; }
+a { color: var(--primaria); }
+
+:focus-visible { outline: 3px solid var(--primaria); outline-offset: 2px; }
+
+/* Fita de LED decorativa (topo das páginas) */
+.fita-led {
+  height: 6px;
+  background: linear-gradient(90deg, #ff3b30, #ff9500, #ffd60a, #34c759, #0a84ff, #bf5af2, #ff3b30);
+}
+
+/* ==========================================================
+   TELA DE CADASTRO / LOGIN
+   ========================================================== */
+.tela-auth {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - 6px);
+  padding: 24px;
+}
+
+.caixa-auth {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 32px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.caixa-auth h1 { font-size: 1.6rem; margin-bottom: 6px; }
+.caixa-auth .subtitulo { color: var(--texto-suave); margin-bottom: 24px; }
+
+.abas { display: flex; gap: 8px; margin-bottom: 20px; }
+.abas button {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid var(--borda);
+  background: transparent;
+  border-radius: var(--raio);
+  font: inherit;
+  cursor: pointer;
+}
+.abas button.ativa { background: var(--primaria); color: #fff; border-color: var(--primaria); }
+
+/* ==========================================================
+   FORMULÁRIOS E BOTÕES
+   ========================================================== */
+.campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.campo label { font-size: .9rem; font-weight: 600; }
+
+input, select, textarea {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: #fff;
+  color: var(--texto);
+  width: 100%;
+}
+
+.btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 18px;
+  border: none;
+  border-radius: var(--raio);
+  background: var(--primaria);
+  color: #fff;
+  cursor: pointer;
+}
+.btn:hover { background: var(--primaria-hover); }
+.btn-largo { width: 100%; }
+.btn-claro { background: transparent; color: var(--primaria); border: 1px solid var(--borda); }
+.btn-claro:hover { background: var(--fundo); }
+.btn-pequeno { padding: 6px 12px; font-size: .85rem; }
+
+.mensagem-erro { color: var(--atraso-texto); background: var(--atraso-fundo); padding: 10px 12px; border-radius: var(--raio); margin-bottom: 16px; font-size: .9rem; }
+.mensagem-erro:empty { display: none; }
+
+/* ==========================================================
+   CABEÇALHO E MENU DO SISTEMA
+   ========================================================== */
+.cabecalho {
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borda);
+}
+.cabecalho-interno {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.logo { font-weight: 700; font-size: 1.15rem; }
+.menu { display: flex; gap: 8px; flex-wrap: wrap; }
+.menu a {
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: var(--raio);
+  color: var(--texto);
+}
+.menu a:hover { background: var(--fundo); }
+.menu a.ativo { background: var(--primaria); color: #fff; }
+
+/* Botão do menu (só aparece no celular) */
+.btn-menu {
+  display: none;
+  font: inherit;
+  padding: 8px 14px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--texto);
+  cursor: pointer;
+}
+.usuario { display: flex; align-items: center; gap: 10px; font-size: .9rem; color: var(--texto-suave); }
+
+.conteudo { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+.conteudo h1 { font-size: 1.6rem; margin-bottom: 20px; }
+
+/* ==========================================================
+   PAINEL (cartões de resumo)
+   ========================================================== */
+.resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.resumo-item {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-left-width: 6px;
+  border-radius: var(--raio);
+  padding: 14px 16px;
+}
+.resumo-item .numero { font-size: 1.7rem; font-weight: 700; }
+.resumo-item .rotulo { color: var(--texto-suave); font-size: .9rem; }
+.resumo-item.pendente { border-left-color: var(--pendente-borda); }
+.resumo-item.concluido { border-left-color: var(--concluido-borda); }
+.resumo-item.atraso { border-left-color: var(--atraso-borda); }
+
+/* ==========================================================
+   CAIXAS E FORMULÁRIO EM LINHA
+   ========================================================== */
+.caixa {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+.caixa h2 { font-size: 1.1rem; margin-bottom: 16px; }
+
+.form-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 16px; align-items: end; }
+
+.filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.filtros button {
+  font: inherit;
+  padding: 6px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--superficie);
+  cursor: pointer;
+}
+.filtros button.ativo { background: var(--primaria); color: #fff; border-color: var(--primaria); }
+
+/* ==========================================================
+   LISTA DE SERVIÇOS (cores por status)
+   ========================================================== */
+.lista-servicos { display: grid; gap: 12px; }
+
+.servico {
+  border: 1px solid var(--borda);
+  border-left-width: 8px;
+  border-radius: var(--raio);
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 16px;
+  align-items: center;
+}
+.servico h3 { font-size: 1.05rem; }
+.servico .detalhes { color: var(--texto-suave); font-size: .9rem; }
+.servico .acoes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+.etiqueta { display: inline-block; font-size: .8rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+
+.status-pendente  { background: var(--pendente-fundo);  border-color: var(--pendente-borda);  }
+.status-pendente .etiqueta  { background: var(--pendente-borda);  color: #3d3000; }
+
+.status-concluido { background: var(--concluido-fundo); border-color: var(--concluido-borda); }
+.status-concluido .etiqueta { background: var(--concluido-borda); color: #fff; }
+
+.status-atrasado  { background: var(--atraso-fundo);    border-color: var(--atraso-borda);    }
+.status-atrasado .etiqueta  { background: var(--atraso-borda);    color: #fff; }
+
+.vazio { text-align: center; color: var(--texto-suave); padding: 30px 10px; }
+
+/* ==========================================================
+   TABELA DE GASTOS
+   ========================================================== */
+.tabela-rolagem { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--borda); }
+th { font-size: .85rem; color: var(--texto-suave); }
+td.numero, th.numero { text-align: right; white-space: nowrap; }
+.lucro-positivo { color: var(--concluido-texto); font-weight: 700; }
+.lucro-negativo { color: var(--atraso-texto); font-weight: 700; }
+
+.grupo-gastos { margin-bottom: 20px; }
+.grupo-gastos h3 { font-size: 1rem; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+/* ==========================================================
+   CELULAR
+   ========================================================== */
+@media (max-width: 700px) {
+  .servico { grid-template-columns: 1fr; }
+  .servico .acoes { justify-content: flex-start; }
+
+  /* Menu vira botão no celular */
+  .btn-menu { display: inline-block; }
+  .menu { display: none; width: 100%; flex-direction: column; order: 3; }
+  .menu.aberto { display: flex; }
+  .menu a { border: 1px solid var(--borda); padding: 12px 14px; }
+  .usuario { order: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ==========================================================
+   ACESSO: abas com legenda, link de senha, código de recuperação
+   ========================================================== */
+.abas button small { display: block; font-size: .72rem; font-weight: 400; opacity: .8; }
+[hidden] { display: none !important; }
+
+.link-linha { text-align: center; margin-top: 14px; }
+.link-botao {
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: .9rem;
+  color: var(--primaria);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.aviso { color: var(--texto-suave); font-size: .9rem; margin-bottom: 16px; }
+
+.codigo-recuperacao {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-align: center;
+  padding: 16px;
+  margin-bottom: 16px;
+  border: 2px dashed var(--primaria);
+  border-radius: var(--raio);
+  background: var(--fundo);
+  user-select: all;
+}
+
+/* ==========================================================
+   ACOMPANHAMENTO DIÁRIO
+   ========================================================== */
+.navegacao-dia { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; margin-bottom: 20px; }
+.navegacao-dia .campo { margin-bottom: 0; }
+
+.origem { display: inline-block; font-size: .8rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+.origem-loja { background: #dbe7ff; color: #1a3a7a; }
+.origem-particular { background: #ece0fa; color: #4b2a7a; }
+
+.texto-quebra { white-space: pre-line; }
+
+/* Ao imprimir, esconde o que não faz parte da lista */
+@media print {
+  .fita-led, .cabecalho, .no-imprimir { display: none !important; }
+  body { background: #fff; }
+  .caixa, .resumo-item { border-color: #999; }
+}
