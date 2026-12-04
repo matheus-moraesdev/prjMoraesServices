@@ -103,7 +103,11 @@ input, select, textarea {
   border-radius: var(--raio);
   color: #fff;
 }
-.menu a:hover { background: rgba(255, 255, 255, .15); }
+.menu a:hover { 
+  color: #bbd2ec;
+  transition: 0.5s;
+  text-decoration: underline;
+}
 .menu a.ativo { background: #fff; color: var(--azul-escuro); font-weight: 600; }
 
 .conteudo { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
@@ -324,3 +328,9 @@ td.numero, th.numero { text-align: right; white-space: nowrap; }
   body { background: #fff; }
   .caixa, .resumo-item { border-color: #999; }
 }
+
+/* ==========================================================
+   BOTÃO DE EXCLUIR (vermelho)
+   ========================================================== */
+.btn-perigo { background: var(--atraso-borda); color: #fff; }
+.btn-perigo:hover { background: #b3261e; }

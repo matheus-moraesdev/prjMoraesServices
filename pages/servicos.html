@@ -6,13 +6,14 @@
   <title>Serviços — Moraes Services</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style/style.css">
+  <link rel="stylesheet" href="../style/style.css">
 </head>
 <body>
   <div class="fita-led"></div>
- <header class="cabecalho" id="cabecalho">
+
+  <header class="cabecalho" id="cabecalho">
     <div class="cabecalho-interno">
-      <a class="logo" href="index.html">Moraes Services</a>
+      <a class="logo" href="../index.html">Moraes Services</a>
       <nav class="menu" aria-label="Menu principal">
         <a href="../index.html">Início</a>
         <a href="/pages/servicos.html">Serviços</a>
@@ -21,6 +22,7 @@
       </nav>
     </div>
   </header>
+
   <main class="conteudo">
     <h1>Serviços</h1>
 
@@ -69,11 +71,8 @@
     <section class="lista-servicos" id="lista-servicos" aria-live="polite"></section>
   </main>
 
-  <script src="app.js"></script>
+  <script src="/javaScript/app.js"></script>
   <script>
-    
-    montarCabecalho("servicos");
-
     let filtroAtual = "todos";
     const rotulos = { pendente: "Pendente", atrasado: "Em atraso", concluido: "Concluído" };
 
@@ -108,9 +107,9 @@
               '<p class="detalhes">Prazo: ' + formatarData(s.prazo) + ' · Valor: ' + formatarMoeda(s.valor) + '</p>' +
             '</div>' +
             '<div class="acoes">' +
-              '<button class="btn btn-pequeno" data-acao="alternar" data-id="' + s.id + '">' +
+              '<button type="button" class="btn btn-pequeno" data-acao="alternar" data-id="' + s.id + '">' +
                 (s.concluido ? "Reabrir" : "Marcar como concluído") + '</button>' +
-              '<button class="btn btn-claro btn-pequeno" data-acao="remover" data-id="' + s.id + '">Excluir</button>' +
+              '<button type="button" class="btn btn-perigo btn-pequeno" data-acao="remover" data-id="' + s.id + '">🗑 Excluir</button>' +
             '</div>' +
           '</article>'
         );
@@ -133,11 +132,16 @@
       const btn = e.target.closest("button[data-acao]");
       if (!btn) return;
       const id = btn.dataset.id;
+      const servico = Servicos.todos().find(x => x.id === id);
+      if (!servico) return;
+
       if (btn.dataset.acao === "alternar") {
-        const s = Servicos.todos().find(x => x.id === id);
-        Servicos.atualizar(id, { concluido: !s.concluido });
+        Servicos.atualizar(id, { concluido: !servico.concluido });
       } else if (btn.dataset.acao === "remover") {
-        if (confirm("Excluir este serviço e os gastos dele?")) Servicos.remover(id);
+        const aviso = "Excluir o serviço de " + servico.cliente + " (" + servico.descricao + ")?\n\n" +
+                      "Os gastos registrados nele também serão apagados. Isso não pode ser desfeito.";
+        if (!confirm(aviso)) return;
+        Servicos.remover(id);
       }
       desenhar();
     });
