@@ -140,7 +140,11 @@ input, select, textarea {
   text-decoration: none;
   color: var(--texto);
 }
-.cartao-pagina:hover { border-color: var(--primaria); box-shadow: 0 4px 14px rgba(15, 35, 71, .12); }
+.cartao-pagina:hover {
+  transition: 0.5s;
+  box-shadow: 0 4px 14px rgba(15, 35, 71, .12);
+  transform: translateY(-5%);
+}
 .cartao-icone { display: block; font-size: 1.8rem; margin-bottom: 8px; }
 .cartao-pagina h2 { font-size: 1.2rem; margin-bottom: 6px; }
 .cartao-pagina p { color: var(--texto-suave); font-size: .95rem; margin-bottom: 12px; }
@@ -282,3 +286,4 @@ td.numero, th.numero { text-align: right; white-space: nowrap; }
   body { background: #fff; }
   .caixa, .resumo-item { border-color: #999; }
 }
+
