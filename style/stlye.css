@@ -9,6 +9,7 @@
   --borda: #d9dce4;
   --primaria: #243b6b;
   --primaria-hover: #1a2c52;
+  --azul-escuro: #0f2347;   /* faixa do topo */
 
   /* Cores dos status */
   --pendente-fundo: #fff4c2;
@@ -40,45 +41,11 @@ a { color: var(--primaria); }
 
 :focus-visible { outline: 3px solid var(--primaria); outline-offset: 2px; }
 
-/* Fita de LED decorativa (topo das páginas) */
+/* Faixa azul escura no topo das páginas */
 .fita-led {
   height: 6px;
-  background: linear-gradient(90deg, #ff3b30, #ff9500, #ffd60a, #34c759, #0a84ff, #bf5af2, #ff3b30);
+  background: var(--azul-escuro);
 }
-
-/* ==========================================================
-   TELA DE CADASTRO / LOGIN
-   ========================================================== */
-.tela-auth {
-  display: grid;
-  place-items: center;
-  min-height: calc(100vh - 6px);
-  padding: 24px;
-}
-
-.caixa-auth {
-  background: var(--superficie);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
-  padding: 32px;
-  width: 100%;
-  max-width: 420px;
-}
-
-.caixa-auth h1 { font-size: 1.6rem; margin-bottom: 6px; }
-.caixa-auth .subtitulo { color: var(--texto-suave); margin-bottom: 24px; }
-
-.abas { display: flex; gap: 8px; margin-bottom: 20px; }
-.abas button {
-  flex: 1;
-  padding: 10px;
-  border: 1px solid var(--borda);
-  background: transparent;
-  border-radius: var(--raio);
-  font: inherit;
-  cursor: pointer;
-}
-.abas button.ativa { background: var(--primaria); color: #fff; border-color: var(--primaria); }
 
 /* ==========================================================
    FORMULÁRIOS E BOTÕES
@@ -107,20 +74,16 @@ input, select, textarea {
   cursor: pointer;
 }
 .btn:hover { background: var(--primaria-hover); }
-.btn-largo { width: 100%; }
 .btn-claro { background: transparent; color: var(--primaria); border: 1px solid var(--borda); }
 .btn-claro:hover { background: var(--fundo); }
 .btn-pequeno { padding: 6px 12px; font-size: .85rem; }
-
-.mensagem-erro { color: var(--atraso-texto); background: var(--atraso-fundo); padding: 10px 12px; border-radius: var(--raio); margin-bottom: 16px; font-size: .9rem; }
-.mensagem-erro:empty { display: none; }
 
 /* ==========================================================
    CABEÇALHO E MENU DO SISTEMA
    ========================================================== */
 .cabecalho {
-  background: var(--superficie);
-  border-bottom: 1px solid var(--borda);
+  background: var(--primaria);
+  color: #fff;
 }
 .cabecalho-interno {
   max-width: 1100px;
@@ -132,32 +95,64 @@ input, select, textarea {
   gap: 16px;
   flex-wrap: wrap;
 }
-.logo { font-weight: 700; font-size: 1.15rem; }
+.logo { font-weight: 700; font-size: 1.15rem; color: #fff; text-decoration: none; }
 .menu { display: flex; gap: 8px; flex-wrap: wrap; }
 .menu a {
   text-decoration: none;
   padding: 8px 14px;
   border-radius: var(--raio);
-  color: var(--texto);
+  color: #fff;
 }
-.menu a:hover { background: var(--fundo); }
-.menu a.ativo { background: var(--primaria); color: #fff; }
+.menu a:hover { background: rgba(255, 255, 255, .15); }
+.menu a.ativo { background: #fff; color: var(--azul-escuro); font-weight: 600; }
 
 /* Botão do menu (só aparece no celular) */
 .btn-menu {
   display: none;
   font: inherit;
   padding: 8px 14px;
-  border: 1px solid var(--borda);
+  border: 1px solid rgba(255, 255, 255, .45);
   border-radius: var(--raio);
   background: transparent;
-  color: var(--texto);
+  color: #fff;
   cursor: pointer;
 }
-.usuario { display: flex; align-items: center; gap: 10px; font-size: .9rem; color: var(--texto-suave); }
 
 .conteudo { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
 .conteudo h1 { font-size: 1.6rem; margin-bottom: 20px; }
+
+/* ==========================================================
+   PÁGINA INICIAL
+   ========================================================== */
+.boas-vindas { margin-bottom: 28px; }
+.boas-vindas h1 { font-size: 2rem; margin-bottom: 8px; }
+.boas-vindas p { color: var(--texto-suave); font-size: 1.05rem; }
+
+.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+
+.cartao-pagina {
+  display: block;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-top: 6px solid var(--primaria);
+  border-radius: var(--raio);
+  padding: 22px;
+  text-decoration: none;
+  color: var(--texto);
+}
+.cartao-pagina:hover { border-color: var(--primaria); box-shadow: 0 4px 14px rgba(15, 35, 71, .12); }
+.cartao-icone { display: block; font-size: 1.8rem; margin-bottom: 8px; }
+.cartao-pagina h2 { font-size: 1.2rem; margin-bottom: 6px; }
+.cartao-pagina p { color: var(--texto-suave); font-size: .95rem; margin-bottom: 12px; }
+.cartao-info {
+  display: inline-block;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--primaria);
+  background: var(--fundo);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
 
 /* ==========================================================
    PAINEL (cartões de resumo)
@@ -234,7 +229,7 @@ input, select, textarea {
 .vazio { text-align: center; color: var(--texto-suave); padding: 30px 10px; }
 
 /* ==========================================================
-   TABELA DE GASTOS
+   TABELAS (gastos e acompanhamento)
    ========================================================== */
 .tabela-rolagem { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
@@ -248,57 +243,6 @@ td.numero, th.numero { text-align: right; white-space: nowrap; }
 .grupo-gastos h3 { font-size: 1rem; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 
 /* ==========================================================
-   CELULAR
-   ========================================================== */
-@media (max-width: 700px) {
-  .servico { grid-template-columns: 1fr; }
-  .servico .acoes { justify-content: flex-start; }
-
-  /* Menu vira botão no celular */
-  .btn-menu { display: inline-block; }
-  .menu { display: none; width: 100%; flex-direction: column; order: 3; }
-  .menu.aberto { display: flex; }
-  .menu a { border: 1px solid var(--borda); padding: 12px 14px; }
-  .usuario { order: 2; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
-}
-
-/* ==========================================================
-   ACESSO: abas com legenda, link de senha, código de recuperação
-   ========================================================== */
-.abas button small { display: block; font-size: .72rem; font-weight: 400; opacity: .8; }
-[hidden] { display: none !important; }
-
-.link-linha { text-align: center; margin-top: 14px; }
-.link-botao {
-  background: none;
-  border: none;
-  font: inherit;
-  font-size: .9rem;
-  color: var(--primaria);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.aviso { color: var(--texto-suave); font-size: .9rem; margin-bottom: 16px; }
-
-.codigo-recuperacao {
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-align: center;
-  padding: 16px;
-  margin-bottom: 16px;
-  border: 2px dashed var(--primaria);
-  border-radius: var(--raio);
-  background: var(--fundo);
-  user-select: all;
-}
-
-/* ==========================================================
    ACOMPANHAMENTO DIÁRIO
    ========================================================== */
 .navegacao-dia { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; margin-bottom: 20px; }
@@ -310,7 +254,29 @@ td.numero, th.numero { text-align: right; white-space: nowrap; }
 
 .texto-quebra { white-space: pre-line; }
 
-/* Ao imprimir, esconde o que não faz parte da lista */
+/* ==========================================================
+   CELULAR
+   ========================================================== */
+@media (max-width: 700px) {
+  .servico { grid-template-columns: 1fr; }
+  .servico .acoes { justify-content: flex-start; }
+
+  /* Menu vira botão no celular */
+  .btn-menu { display: inline-block; }
+  .menu { display: none; width: 100%; flex-direction: column; order: 3; }
+  .menu.aberto { display: flex; }
+  .menu a { border: 1px solid rgba(255, 255, 255, .35); padding: 12px 14px; }
+
+  .boas-vindas h1 { font-size: 1.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ==========================================================
+   IMPRESSÃO (lista do acompanhamento diário)
+   ========================================================== */
 @media print {
   .fita-led, .cabecalho, .no-imprimir { display: none !important; }
   body { background: #fff; }
