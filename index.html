@@ -1,192 +1,66 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Moraes Services</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Moraes Services</title>
+
+    <link rel="stylesheet" href="./style/style.css">
 </head>
-<body>
-  <div class="fita-led"></div>
 
-  <header class="cabecalho" id="cabecalho">
-    <div class="cabecalho-interno">
-      <a class="logo" href="index.html">Moraes Services</a>
-    </div>
-  </header>
+<body class="pagina-login">
 
-  <main class="conteudo">
-    <!-- Boas-vindas -->
-    <section class="hero">
-      <h1>Bem-vinda, Cibele!</h1>
-      <p id="saudacao"></p>
-    </section>
+    <main class="login-container">
 
-    <!-- Resumo geral -->
-    <section class="resumo" aria-label="Resumo geral">
-      <div class="resumo-item pendente"><div class="numero" id="qtd-pendente">0</div><div class="rotulo">Serviços pendentes</div></div>
-      <div class="resumo-item atraso"><div class="numero" id="qtd-atrasado">0</div><div class="rotulo">Serviços em atraso</div></div>
-      <div class="resumo-item concluido"><div class="numero" id="qtd-concluido">0</div><div class="rotulo">Serviços concluídos</div></div>
-      <div class="resumo-item neutro"><div class="numero" id="qtd-hoje">0</div><div class="rotulo">Clientes hoje</div></div>
-    </section>
+        <h1>Moraes Services</h1>
+        <p>Entre com sua conta para acessar o sistema.</p>
 
-    <!-- Atalhos para as páginas -->
-    <h2 class="titulo-secao">Páginas</h2>
-    <nav class="cartoes" aria-label="Páginas do sistema">
-      <a class="cartao-pagina" href="./pages/servicos.html">
-        <span class="cartao-icone" aria-hidden="true">📋</span>
-        <h3>Serviços</h3>
-        <p>Cadastre e acompanhe os serviços pendentes, em atraso e concluídos.</p>
-        <span class="cartao-info" id="info-servicos"></span>
-      </a>
+        <form id="form-login">
 
-      <a class="cartao-pagina" href="./pages/acompanhamento.html">
-        <span class="cartao-icone" aria-hidden="true">📅</span>
-        <h3>Acompanhamento diário</h3>
-        <p>Veja os clientes de cada dia, o montador, o endereço e o material.</p>
-        <span class="cartao-info" id="info-acompanhamento"></span>
-      </a>
+            <label for="email">E-mail</label>
+            <input type="email" id="email" required>
 
-      <a class="cartao-pagina" href="./pages/gastos.html">
-        <span class="cartao-icone" aria-hidden="true">💰</span>
-        <h3>Gastos</h3>
-        <p>Controle o que cada serviço gerou de gasto e quanto sobrou.</p>
-        <span class="cartao-info" id="info-gastos"></span>
-      </a>
-    </nav>
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" required>
 
-    <!-- Painéis do dia -->
-    <div class="paineis">
-      <section class="caixa">
-        <h2>Serviços em atraso</h2>
-        <div id="lista-atrasados"></div>
-      </section>
+            <button type="submit">Entrar</button>
 
-      <section class="caixa">
-        <h2>Próximos prazos</h2>
-        <div id="lista-proximos"></div>
-      </section>
+            <p id="mensagem"></p>
 
-      <section class="caixa">
-        <h2>Clientes de hoje</h2>
-        <div id="lista-hoje"></div>
-      </section>
-    </div>
-  </main>
+        </form>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/javaScript/app.js"></script>
-  <script>
-    // Saudação com a data de hoje
-    const agora = new Date();
-    const hora = agora.getHours();
-    const saudacao = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
-    let dataTexto = agora.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    dataTexto = dataTexto.charAt(0).toUpperCase() + dataTexto.slice(1);
-    document.getElementById("saudacao").textContent = saudacao + "! Hoje é " + dataTexto + ".";
+    </main>
 
-    (async function() {
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./javaScript/app.js"></script>
 
-    // Verifica se o usuário está autenticado
-    const acessoPermitido = await exigirLogin();
+    <script>
+        document.getElementById("form-login").addEventListener("submit", async function(event) {
 
-    if (!acessoPermitido) return;
+            event.preventDefault();
 
-    // Busca os dados no Supabase
-    const servicos = await Servicos.todos();
-    const acompanhamentos = await Acompanhamento.todos();
-    const gastos = await Gastos.todos();
+            const email = document.getElementById("email").value;
+            const senha = document.getElementById("senha").value;
+            const mensagem = document.getElementById("mensagem");
 
-    // Organiza os serviços
-    const atrasados = servicos.filter(s => Servicos.status(s) === "atrasado")
-      .sort((a, b) => (a.prazo || "").localeCompare(b.prazo || ""));
+            mensagem.textContent = "Verificando acesso...";
 
-    const pendentes = servicos.filter(s => Servicos.status(s) === "pendente")
-      .sort((a, b) => (a.prazo || "").localeCompare(b.prazo || ""));
+            const { error } = await supabase.auth.signInWithPassword({
+                email: email,
+                password: senha
+            });
 
-    const concluidos = servicos.filter(s => Servicos.status(s) === "concluido");
+            if (error) {
+                mensagem.textContent = "E-mail ou senha incorretos.";
+                return;
+            }
 
-    const clientesHoje = acompanhamentos.filter(c => c.data === hojeISO());
+            window.location.href = "./home.html";
 
-    const totalGasto = gastos.reduce((soma, g) => soma + Number(g.valor), 0);
+        });
+    </script>
 
-    // Números do resumo e dos cartões
-    document.getElementById("qtd-pendente").textContent = pendentes.length;
-    document.getElementById("qtd-atrasado").textContent = atrasados.length;
-    document.getElementById("qtd-concluido").textContent = concluidos.length;
-    document.getElementById("qtd-hoje").textContent = clientesHoje.length;
-
-    document.getElementById("info-servicos").textContent =
-      "Total de serviços: " + servicos.length;
-
-    document.getElementById("info-acompanhamento").textContent =
-      "Clientes hoje: " + clientesHoje.length;
-
-    document.getElementById("info-gastos").textContent =
-      "Total gasto: " + formatarMoeda(totalGasto);
-
-    // Monta as listas
-    function preencher(id, itens, textoVazio, maximo) {
-      const alvo = document.getElementById(id);
-
-      if (itens.length === 0) {
-        alvo.innerHTML = '<p class="vazio-mini">' + textoVazio + '</p>';
-        return;
-      }
-
-      let html = itens.slice(0, maximo).join("");
-
-      if (itens.length > maximo) {
-        html += '<p class="vazio-mini">e mais ' +
-          (itens.length - maximo) +
-          ' na página de Serviços</p>';
-      }
-
-      alvo.innerHTML = html;
-    }
-
-    function itemServico(s, status) {
-      return '<div class="item-mini status-' + status + '">' +
-        '<strong>' + escapar(s.cliente) + '</strong>' +
-        '<span>' + escapar(s.descricao) + '</span>' +
-        '<small>Prazo: ' + formatarData(s.prazo) +
-        ' · ' + formatarMoeda(s.valor) + '</small>' +
-      '</div>';
-    }
-
-    function itemCliente(c) {
-      return '<div class="item-mini">' +
-        '<strong>' + escapar(c.cliente) +
-        ' <span class="origem origem-' + c.origem.toLowerCase() + '">' +
-        escapar(c.origem) + '</span></strong>' +
-        '<span>' + escapar(c.endereco) + '</span>' +
-        '<small>Montador: ' + escapar(c.montador) + '</small>' +
-      '</div>';
-    }
-
-    preencher(
-      "lista-atrasados",
-      atrasados.map(s => itemServico(s, "atrasado")),
-      "Nenhum serviço em atraso. 🎉",
-      5
-    );
-
-    preencher(
-      "lista-proximos",
-      pendentes.map(s => itemServico(s, "pendente")),
-      "Nenhum serviço pendente no momento.",
-      5
-    );
-
-    preencher(
-      "lista-hoje",
-      clientesHoje.map(itemCliente),
-      "Nenhum cliente cadastrado para hoje.",
-      6
-    );
-
-})();
 </body>
 </html>

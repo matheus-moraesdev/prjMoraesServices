@@ -19,16 +19,16 @@ const supabase = window.supabase.createClient(
 async function exigirLogin() {
     const paginaAtual = location.pathname.split("/").pop();
 
-    if (paginaAtual === "login.html") {
-        return true;
-    }
+   if (paginaAtual === "index.html") {
+    return true;
+}
 
     const { data, error } = await supabase.auth.getSession();
 
     if (error || !data.session) {
         const destino = location.pathname.includes("/pages/")
-            ? "../login.html"
-            : "./login.html";
+                ? "../index.html"
+                : "./index.html";
 
         window.location.replace(destino);
         return false;

@@ -103,87 +103,156 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/javaScript/app.js"></script>
   <script>
-    montarCabecalho("acompanhamento");
+    (async function() {
 
-    const campoData = document.getElementById("data-dia");
-    campoData.value = hojeISO();
+      // Verifica o acesso
+      const acessoPermitido = await exigirLogin();
+      if (!acessoPermitido) return;
 
-    // Soma (ou subtrai) dias a uma data no formato AAAA-MM-DD
-    function somarDias(iso, n) {
-      const [a, m, d] = iso.split("-").map(Number);
-      const data = new Date(a, m - 1, d + n);
-      const mm = String(data.getMonth() + 1).padStart(2, "0");
-      const dd = String(data.getDate()).padStart(2, "0");
-      return data.getFullYear() + "-" + mm + "-" + dd;
-    }
+      montarCabecalho("acompanhamento");
 
-    function desenhar() {
-      const dia = campoData.value || hojeISO();
-      const todos = Acompanhamento.todos();
-      const doDia = todos.filter(c => c.data === dia);
+      const campoData = document.getElementById("data-dia");
+      campoData.value = hojeISO();
 
-      // Resumo
-      document.getElementById("qtd-total").textContent = doDia.length;
-      document.getElementById("qtd-loja").textContent = doDia.filter(c => c.origem === "Loja").length;
-      document.getElementById("qtd-particular").textContent = doDia.filter(c => c.origem === "Particular").length;
-      document.getElementById("titulo-lista").textContent = "Clientes de " + formatarData(dia);
+      // Soma ou subtrai dias
+      function somarDias(iso, n) {
+        const [a, m, d] = iso.split("-").map(Number);
+        const data = new Date(a, m - 1, d + n);
 
-      // Sugestões de montadores já usados
-      const montadores = [...new Set(todos.map(c => c.montador))].sort();
-      document.getElementById("lista-montadores").innerHTML =
-        montadores.map(m => '<option value="' + escapar(m) + '">').join("");
+        const mm = String(data.getMonth() + 1).padStart(2, "0");
+        const dd = String(data.getDate()).padStart(2, "0");
 
-      // Tabela
-      const corpo = document.getElementById("tabela-dia");
-      if (doDia.length === 0) {
-        corpo.innerHTML = '<tr><td colspan="6" class="vazio">Nenhum cliente neste dia ainda.</td></tr>';
-        return;
+        return data.getFullYear() + "-" + mm + "-" + dd;
       }
-      corpo.innerHTML = doDia.map(c =>
-        '<tr>' +
-          '<td>' + escapar(c.cliente) + '</td>' +
-          '<td>' + escapar(c.endereco) + '</td>' +
-          '<td>' + escapar(c.montador) + '</td>' +
-          '<td><span class="origem origem-' + c.origem.toLowerCase() + '">' + escapar(c.origem) + '</span></td>' +
-          '<td class="texto-quebra">' + escapar(c.material) + '</td>' +
-          '<td class="no-imprimir"><button class="btn btn-claro btn-pequeno" data-remover="' + c.id + '">Excluir</button></td>' +
-        '</tr>'
-      ).join("");
-    }
 
-    document.getElementById("form-cliente").addEventListener("submit", (e) => {
-      e.preventDefault();
-      Acompanhamento.adicionar({
-        data: campoData.value || hojeISO(),
-        cliente: document.getElementById("cliente").value.trim(),
-        endereco: document.getElementById("endereco").value.trim(),
-        montador: document.getElementById("montador").value.trim(),
-        origem: document.getElementById("origem").value,
-        material: document.getElementById("material").value.trim()
+      // Atualiza a página
+      async function desenhar() {
+
+        const dia = campoData.value || hojeISO();
+
+        const todos = await Acompanhamento.todos();
+
+        const doDia = todos.filter(c => c.data === dia);
+
+        // Resumo
+        document.getElementById("qtd-total").textContent = doDia.length;
+
+        document.getElementById("qtd-loja").textContent =
+          doDia.filter(c => c.origem === "Loja").length;
+
+        document.getElementById("qtd-particular").textContent =
+          doDia.filter(c => c.origem === "Particular").length;
+
+        document.getElementById("titulo-lista").textContent =
+          "Clientes de " + formatarData(dia);
+
+        // Sugestões de montadores
+        const montadores = [...new Set(
+          todos.map(c => c.montador).filter(m => m && m.trim())
+        )].sort();
+
+        document.getElementById("lista-montadores").innerHTML =
+          montadores.map(m =>
+            '<option value="' + escapar(m) + '">'
+          ).join("");
+
+        // Tabela
+        const corpo = document.getElementById("tabela-dia");
+
+        if (doDia.length === 0) {
+          corpo.innerHTML =
+            '<tr><td colspan="6" class="vazio">Nenhum cliente neste dia ainda.</td></tr>';
+
+          return;
+        }
+
+        corpo.innerHTML = doDia.map(c =>
+          '<tr>' +
+            '<td>' + escapar(c.cliente) + '</td>' +
+            '<td>' + escapar(c.endereco) + '</td>' +
+            '<td>' + escapar(c.montador) + '</td>' +
+
+            '<td><span class="origem origem-' +
+              c.origem.toLowerCase() + '">' +
+              escapar(c.origem) +
+            '</span></td>' +
+
+            '<td class="texto-quebra">' +
+              escapar(c.material) +
+            '</td>' +
+
+            '<td class="no-imprimir">' +
+              '<button class="btn btn-claro btn-pequeno" data-remover="' +
+                c.id + '">Excluir</button>' +
+            '</td>' +
+          '</tr>'
+        ).join("");
+      }
+
+      // Cadastro de cliente
+      document.getElementById("form-cliente").addEventListener("submit", async (e) => {
+
+        e.preventDefault();
+
+        await Acompanhamento.adicionar({
+          data: campoData.value || hojeISO(),
+          cliente: document.getElementById("cliente").value.trim(),
+          endereco: document.getElementById("endereco").value.trim(),
+          montador: document.getElementById("montador").value.trim(),
+          origem: document.getElementById("origem").value,
+          material: document.getElementById("material").value.trim()
+        });
+
+        // Limpa os campos, mantendo o montador
+        document.getElementById("cliente").value = "";
+        document.getElementById("endereco").value = "";
+        document.getElementById("material").value = "";
+
+        await desenhar();
       });
-      // Limpa os campos, mas mantém o montador para agilizar o próximo cadastro
-      document.getElementById("cliente").value = "";
-      document.getElementById("endereco").value = "";
-      document.getElementById("material").value = "";
-      desenhar();
-    });
 
-    document.getElementById("tabela-dia").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-remover]");
-      if (!btn) return;
-      if (confirm("Excluir este cliente da lista do dia?")) {
-        Acompanhamento.remover(btn.dataset.remover);
+      // Exclusão de cliente
+      document.getElementById("tabela-dia").addEventListener("click", async (e) => {
+
+        const btn = e.target.closest("button[data-remover]");
+
+        if (!btn) return;
+
+        if (confirm("Excluir este cliente da lista do dia?")) {
+
+          await Acompanhamento.remover(btn.dataset.remover);
+
+          await desenhar();
+        }
+      });
+
+      // Navegação entre datas
+      campoData.addEventListener("change", desenhar);
+
+      document.getElementById("dia-anterior").addEventListener("click", () => {
+        campoData.value = somarDias(campoData.value || hojeISO(), -1);
         desenhar();
-      }
-    });
+      });
 
-    campoData.addEventListener("change", desenhar);
-    document.getElementById("dia-anterior").addEventListener("click", () => { campoData.value = somarDias(campoData.value || hojeISO(), -1); desenhar(); });
-    document.getElementById("dia-seguinte").addEventListener("click", () => { campoData.value = somarDias(campoData.value || hojeISO(), 1); desenhar(); });
-    document.getElementById("dia-hoje").addEventListener("click", () => { campoData.value = hojeISO(); desenhar(); });
-    document.getElementById("btn-imprimir").addEventListener("click", () => window.print());
+      document.getElementById("dia-seguinte").addEventListener("click", () => {
+        campoData.value = somarDias(campoData.value || hojeISO(), 1);
+        desenhar();
+      });
 
-    desenhar();
-  </script>
+      document.getElementById("dia-hoje").addEventListener("click", () => {
+        campoData.value = hojeISO();
+        desenhar();
+      });
+
+      // Impressão
+      document.getElementById("btn-imprimir").addEventListener("click", () => {
+        window.print();
+      });
+
+      // Carrega os dados
+      await desenhar();
+
+    })();
+</script>
 </body>
 </html>

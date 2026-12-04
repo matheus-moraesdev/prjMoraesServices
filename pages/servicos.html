@@ -74,88 +74,153 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/javaScript/app.js"></script>
   <script>
-    let filtroAtual = "todos";
-    const rotulos = { pendente: "Pendente", atrasado: "Em atraso", concluido: "Concluído" };
+    (async function() {
 
-    function desenhar() {
-      const todos = Servicos.todos();
-      const contagem = { pendente: 0, atrasado: 0, concluido: 0 };
-      todos.forEach(s => contagem[Servicos.status(s)]++);
+      // Verifica o acesso
+      const acessoPermitido = await exigirLogin();
+      if (!acessoPermitido) return;
 
-      document.getElementById("qtd-pendente").textContent = contagem.pendente;
-      document.getElementById("qtd-atrasado").textContent = contagem.atrasado;
-      document.getElementById("qtd-concluido").textContent = contagem.concluido;
+      let filtroAtual = "todos";
 
-      // Atrasados primeiro, depois pendentes, depois concluídos; dentro de cada grupo, por prazo
-      const ordem = { atrasado: 0, pendente: 1, concluido: 2 };
-      const visiveis = todos
-        .filter(s => filtroAtual === "todos" || Servicos.status(s) === filtroAtual)
-        .sort((a, b) => ordem[Servicos.status(a)] - ordem[Servicos.status(b)] || (a.prazo || "").localeCompare(b.prazo || ""));
+      const rotulos = {
+        pendente: "Pendente",
+        atrasado: "Em atraso",
+        concluido: "Concluído"
+      };
 
-      const lista = document.getElementById("lista-servicos");
-      if (visiveis.length === 0) {
-        lista.innerHTML = '<p class="vazio">Nenhum serviço aqui ainda. Preencha o formulário acima para cadastrar o primeiro.</p>';
-        return;
+      // Desenha os serviços na tela
+      async function desenhar() {
+        const todos = await Servicos.todos();
+
+        const contagem = {
+          pendente: 0,
+          atrasado: 0,
+          concluido: 0
+        };
+
+        todos.forEach(s => contagem[Servicos.status(s)]++);
+
+        document.getElementById("qtd-pendente").textContent = contagem.pendente;
+        document.getElementById("qtd-atrasado").textContent = contagem.atrasado;
+        document.getElementById("qtd-concluido").textContent = contagem.concluido;
+
+        const ordem = {
+          atrasado: 0,
+          pendente: 1,
+          concluido: 2
+        };
+
+        const visiveis = todos
+          .filter(s => filtroAtual === "todos" || Servicos.status(s) === filtroAtual)
+          .sort((a, b) =>
+            ordem[Servicos.status(a)] - ordem[Servicos.status(b)] ||
+            (a.prazo || "").localeCompare(b.prazo || "")
+          );
+
+        const lista = document.getElementById("lista-servicos");
+
+        if (visiveis.length === 0) {
+          lista.innerHTML = '<p class="vazio">Nenhum serviço aqui ainda. Preencha o formulário acima para cadastrar o primeiro.</p>';
+          return;
+        }
+
+        lista.innerHTML = visiveis.map(s => {
+          const st = Servicos.status(s);
+
+          return (
+            '<article class="servico status-' + st + '">' +
+              '<div>' +
+                '<h3>' + escapar(s.cliente) +
+                  '<span class="etiqueta">' + rotulos[st] + '</span>' +
+                '</h3>' +
+                '<p>' + escapar(s.descricao) + '</p>' +
+                '<p class="detalhes">Prazo: ' + formatarData(s.prazo) +
+                  ' · Valor: ' + formatarMoeda(s.valor) + '</p>' +
+              '</div>' +
+
+              '<div class="acoes">' +
+                '<button type="button" class="btn btn-pequeno" data-acao="alternar" data-id="' + s.id + '">' +
+                  (s.concluido ? "Reabrir" : "Marcar como concluído") +
+                '</button>' +
+
+                '<button type="button" class="btn btn-perigo btn-pequeno" data-acao="remover" data-id="' + s.id + '">' +
+                  '🗑 Excluir' +
+                '</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join("");
       }
 
-      lista.innerHTML = visiveis.map(s => {
-        const st = Servicos.status(s);
-        return (
-          '<article class="servico status-' + st + '">' +
-            '<div>' +
-              '<h3>' + escapar(s.cliente) + '<span class="etiqueta">' + rotulos[st] + '</span></h3>' +
-              '<p>' + escapar(s.descricao) + '</p>' +
-              '<p class="detalhes">Prazo: ' + formatarData(s.prazo) + ' · Valor: ' + formatarMoeda(s.valor) + '</p>' +
-            '</div>' +
-            '<div class="acoes">' +
-              '<button type="button" class="btn btn-pequeno" data-acao="alternar" data-id="' + s.id + '">' +
-                (s.concluido ? "Reabrir" : "Marcar como concluído") + '</button>' +
-              '<button type="button" class="btn btn-perigo btn-pequeno" data-acao="remover" data-id="' + s.id + '">🗑 Excluir</button>' +
-            '</div>' +
-          '</article>'
-        );
-      }).join("");
-    }
+      // Cadastrar serviço
+      document.getElementById("form-servico").addEventListener("submit", async (e) => {
+        e.preventDefault();
 
-    document.getElementById("form-servico").addEventListener("submit", (e) => {
-      e.preventDefault();
-      Servicos.adicionar({
-        cliente: document.getElementById("cliente").value.trim(),
-        descricao: document.getElementById("descricao").value.trim(),
-        prazo: document.getElementById("prazo").value,
-        valor: Number(document.getElementById("valor").value) || 0
+        await Servicos.adicionar({
+          cliente: document.getElementById("cliente").value.trim(),
+          descricao: document.getElementById("descricao").value.trim(),
+          prazo: document.getElementById("prazo").value,
+          valor: Number(document.getElementById("valor").value) || 0
+        });
+
+        e.target.reset();
+
+        await desenhar();
       });
-      e.target.reset();
-      desenhar();
-    });
 
-    document.getElementById("lista-servicos").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-acao]");
-      if (!btn) return;
-      const id = btn.dataset.id;
-      const servico = Servicos.todos().find(x => x.id === id);
-      if (!servico) return;
+      // Concluir, reabrir ou excluir serviço
+      document.getElementById("lista-servicos").addEventListener("click", async (e) => {
+        const btn = e.target.closest("button[data-acao]");
 
-      if (btn.dataset.acao === "alternar") {
-        Servicos.atualizar(id, { concluido: !servico.concluido });
-      } else if (btn.dataset.acao === "remover") {
-        const aviso = "Excluir o serviço de " + servico.cliente + " (" + servico.descricao + ")?\n\n" +
-                      "Os gastos registrados nele também serão apagados. Isso não pode ser desfeito.";
-        if (!confirm(aviso)) return;
-        Servicos.remover(id);
-      }
-      desenhar();
-    });
+        if (!btn) return;
 
-    document.getElementById("filtros").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-filtro]");
-      if (!btn) return;
-      filtroAtual = btn.dataset.filtro;
-      document.querySelectorAll("#filtros button").forEach(b => b.classList.toggle("ativo", b === btn));
-      desenhar();
-    });
+        const id = btn.dataset.id;
 
-    desenhar();
-  </script>
+        const todos = await Servicos.todos();
+        const servico = todos.find(x => x.id === id);
+
+        if (!servico) return;
+
+        if (btn.dataset.acao === "alternar") {
+
+          await Servicos.atualizar(id, {
+            concluido: !servico.concluido
+          });
+
+        } else if (btn.dataset.acao === "remover") {
+
+          const aviso =
+            "Excluir o serviço de " + servico.cliente +
+            " (" + servico.descricao + ")?\n\n" +
+            "Os gastos registrados nele também serão apagados. Isso não pode ser desfeito.";
+
+          if (!confirm(aviso)) return;
+
+          await Servicos.remover(id);
+        }
+
+        await desenhar();
+      });
+
+      // Filtros
+      document.getElementById("filtros").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-filtro]");
+
+        if (!btn) return;
+
+        filtroAtual = btn.dataset.filtro;
+
+        document.querySelectorAll("#filtros button").forEach(b => {
+          b.classList.toggle("ativo", b === btn);
+        });
+
+        desenhar();
+      });
+
+      // Carrega a página
+      await desenhar();
+
+    })();
+</script>
 </body>
 </html>

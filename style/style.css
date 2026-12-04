@@ -334,3 +334,93 @@ td.numero, th.numero { text-align: right; white-space: nowrap; }
    ========================================================== */
 .btn-perigo { background: var(--atraso-borda); color: #fff; }
 .btn-perigo:hover { background: #b3261e; }
+
+
+/* ==========================================================
+   TELA DE LOGIN — MORAES SERVICES
+   ========================================================== */
+
+.pagina-login {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #080808, #101827, #080808);
+}
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 45px 35px;
+    background: #111827;
+    border: 1px solid #1e3a5f;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
+}
+
+.login-container h1 {
+    color: #60a5fa;
+    font-size: 30px;
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.login-container > p {
+    color: #a1a1aa;
+    text-align: center;
+    font-size: 14px;
+    margin-bottom: 35px;
+}
+
+.login-container form {
+    display: flex;
+    flex-direction: column;
+}
+
+.login-container label {
+    color: #e5e7eb;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.login-container input {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 22px;
+    background: #080d16;
+    color: #ffffff;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+}
+
+.login-container input:focus {
+    border-color: #3b82f6;
+}
+
+.login-container button {
+    padding: 14px;
+    margin-top: 5px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.login-container button:hover {
+    background: #3b82f6;
+}
+
+.login-container #mensagem {
+    margin-top: 18px;
+    margin-bottom: 0;
+    color: #f87171;
+    font-size: 13px;
+    text-align: center;
+}
