@@ -117,36 +117,31 @@ const Acompanhamento = {
   }
 };
 
-/* ---------- Menu de todas as páginas ---------- */
-function montarCabecalho(paginaAtiva) {
+/* ---------- Menu ---------- */
+// O menu fica escrito direto no HTML de cada página (nav class="menu").
+// Aqui só destacamos a página atual. Se o <header id="cabecalho"> estiver
+// vazio, o menu é montado por aqui (assim as páginas antigas continuam funcionando).
+const MENU_HTML =
+  '<div class="cabecalho-interno">' +
+    '<a class="logo" href="index.html">Moraes Services</a>' +
+    '<nav class="menu" aria-label="Menu principal">' +
+      '<a href="index.html">Início</a>' +
+      '<a href="servicos.html">Serviços</a>' +
+      '<a href="acompanhamento.html">Acompanhamento diário</a>' +
+      '<a href="gastos.html">Gastos</a>' +
+    '</nav>' +
+  '</div>';
+
+function montarCabecalho() {
   const alvo = document.getElementById("cabecalho");
-  if (!alvo) return;
+  if (alvo && alvo.children.length === 0) alvo.innerHTML = MENU_HTML;
 
-  // Para adicionar uma página ao menu, acrescente uma linha aqui
-  const paginas = [
-    { id: "inicio", nome: "Início", link: "index.html" },
-    { id: "servicos", nome: "Serviços", link: "servicos.html" },
-    { id: "acompanhamento", nome: "Acompanhamento diário", link: "acompanhamento.html" },
-    { id: "gastos", nome: "Gastos", link: "gastos.html" }
-  ];
-
-  const itens = paginas.map(p =>
-    '<a href="' + p.link + '" class="' + (p.id === paginaAtiva ? "ativo" : "") + '"' +
-    (p.id === paginaAtiva ? ' aria-current="page"' : "") + '>' + p.nome + '</a>'
-  ).join("");
-
-  alvo.innerHTML =
-    '<div class="cabecalho-interno">' +
-      '<a class="logo" href="index.html">Moraes Services</a>' +
-      '<button type="button" class="btn-menu" id="btn-menu" aria-expanded="false" aria-controls="menu-principal">☰ Menu</button>' +
-      '<nav class="menu" id="menu-principal" aria-label="Menu principal">' + itens + '</nav>' +
-    '</div>';
-
-  // Botão do menu no celular
-  const btnMenu = document.getElementById("btn-menu");
-  const menu = document.getElementById("menu-principal");
-  btnMenu.addEventListener("click", () => {
-    const aberto = menu.classList.toggle("aberto");
-    btnMenu.setAttribute("aria-expanded", aberto ? "true" : "false");
+  const atual = decodeURIComponent(location.pathname.split("/").pop()) || "index.html";
+  document.querySelectorAll(".menu a").forEach(a => {
+    const ativo = a.getAttribute("href") === atual;
+    a.classList.toggle("ativo", ativo);
+    if (ativo) a.setAttribute("aria-current", "page");
   });
 }
+
+document.addEventListener("DOMContentLoaded", montarCabecalho);

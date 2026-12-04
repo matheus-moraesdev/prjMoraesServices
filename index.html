@@ -10,58 +10,140 @@
 </head>
 <body>
   <div class="fita-led"></div>
-  <header class="cabecalho" id="cabecalho"></header>
+
+  <header class="cabecalho" id="cabecalho">
+    <div class="cabecalho-interno">
+      <a class="logo" href="index.html">Moraes Services</a>
+      <nav class="menu" aria-label="Menu principal">
+        <a href="index.html">Início</a>
+        <a href="./pages/servicos.html">Serviços</a>
+        <a href="./pages/acompanhamento.html">Acompanhamento diário</a>
+        <a href="./pages/gastos.html">Gastos</a>
+      </nav>
+    </div>
+  </header>
 
   <main class="conteudo">
-    <section class="boas-vindas">
+    <!-- Boas-vindas -->
+    <section class="hero">
       <h1>Bem-vinda à Moraes Services</h1>
-      <p>Escolha uma das páginas abaixo para começar.</p>
+      <p id="saudacao"></p>
     </section>
 
+    <!-- Resumo geral -->
+    <section class="resumo" aria-label="Resumo geral">
+      <div class="resumo-item pendente"><div class="numero" id="qtd-pendente">0</div><div class="rotulo">Serviços pendentes</div></div>
+      <div class="resumo-item atraso"><div class="numero" id="qtd-atrasado">0</div><div class="rotulo">Serviços em atraso</div></div>
+      <div class="resumo-item concluido"><div class="numero" id="qtd-concluido">0</div><div class="rotulo">Serviços concluídos</div></div>
+      <div class="resumo-item neutro"><div class="numero" id="qtd-hoje">0</div><div class="rotulo">Clientes hoje</div></div>
+    </section>
+
+    <!-- Atalhos para as páginas -->
+    <h2 class="titulo-secao">Páginas</h2>
     <nav class="cartoes" aria-label="Páginas do sistema">
-      <a class="cartao-pagina" href="./pages/servicos.html">
+      <a class="cartao-pagina" href="servicos.html">
         <span class="cartao-icone" aria-hidden="true">📋</span>
-        <h2>Serviços</h2>
+        <h3>Serviços</h3>
         <p>Cadastre e acompanhe os serviços pendentes, em atraso e concluídos.</p>
         <span class="cartao-info" id="info-servicos"></span>
       </a>
 
-      <a class="cartao-pagina" href="./pages/acompanhamento.html">
+      <a class="cartao-pagina" href="acompanhamento.html">
         <span class="cartao-icone" aria-hidden="true">📅</span>
-        <h2>Acompanhamento diário</h2>
+        <h3>Acompanhamento diário</h3>
         <p>Veja os clientes de cada dia, o montador, o endereço e o material.</p>
         <span class="cartao-info" id="info-acompanhamento"></span>
       </a>
 
-      <a class="cartao-pagina" href="./pages/gastos.html">
+      <a class="cartao-pagina" href="gastos.html">
         <span class="cartao-icone" aria-hidden="true">💰</span>
-        <h2>Gastos</h2>
+        <h3>Gastos</h3>
         <p>Controle o que cada serviço gerou de gasto e quanto sobrou.</p>
         <span class="cartao-info" id="info-gastos"></span>
       </a>
     </nav>
+
+    <!-- Painéis do dia -->
+    <div class="paineis">
+      <section class="caixa">
+        <h2>Serviços em atraso</h2>
+        <div id="lista-atrasados"></div>
+      </section>
+
+      <section class="caixa">
+        <h2>Próximos prazos</h2>
+        <div id="lista-proximos"></div>
+      </section>
+
+      <section class="caixa">
+        <h2>Clientes de hoje</h2>
+        <div id="lista-hoje"></div>
+      </section>
+    </div>
   </main>
 
   <script src="app.js"></script>
   <script>
-    montarCabecalho("inicio");
+    // Saudação com a data de hoje
+    const agora = new Date();
+    const hora = agora.getHours();
+    const saudacao = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
+    let dataTexto = agora.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    dataTexto = dataTexto.charAt(0).toUpperCase() + dataTexto.slice(1);
+    document.getElementById("saudacao").textContent = saudacao + "! Hoje é " + dataTexto + ".";
 
-    // Resumo mostrado em cada cartão
-    let pendentes = 0, atrasados = 0;
-    Servicos.todos().forEach(s => {
-      const st = Servicos.status(s);
-      if (st === "pendente") pendentes++;
-      if (st === "atrasado") atrasados++;
-    });
-    document.getElementById("info-servicos").textContent =
-      "Pendentes: " + pendentes + " · Em atraso: " + atrasados;
-
-    const hoje = hojeISO();
-    const clientesHoje = Acompanhamento.todos().filter(c => c.data === hoje).length;
-    document.getElementById("info-acompanhamento").textContent = "Clientes hoje: " + clientesHoje;
-
+    // Dados
+    const servicos = Servicos.todos();
+    const atrasados = servicos.filter(s => Servicos.status(s) === "atrasado")
+      .sort((a, b) => (a.prazo || "").localeCompare(b.prazo || ""));
+    const pendentes = servicos.filter(s => Servicos.status(s) === "pendente")
+      .sort((a, b) => (a.prazo || "").localeCompare(b.prazo || ""));
+    const concluidos = servicos.filter(s => Servicos.status(s) === "concluido");
+    const clientesHoje = Acompanhamento.todos().filter(c => c.data === hojeISO());
     const totalGasto = Gastos.todos().reduce((soma, g) => soma + Number(g.valor), 0);
+
+    // Números do resumo e dos cartões
+    document.getElementById("qtd-pendente").textContent = pendentes.length;
+    document.getElementById("qtd-atrasado").textContent = atrasados.length;
+    document.getElementById("qtd-concluido").textContent = concluidos.length;
+    document.getElementById("qtd-hoje").textContent = clientesHoje.length;
+    document.getElementById("info-servicos").textContent = "Total de serviços: " + servicos.length;
+    document.getElementById("info-acompanhamento").textContent = "Clientes hoje: " + clientesHoje.length;
     document.getElementById("info-gastos").textContent = "Total gasto: " + formatarMoeda(totalGasto);
+
+    // Monta uma lista pequena (itens já em HTML)
+    function preencher(id, itens, textoVazio, maximo) {
+      const alvo = document.getElementById(id);
+      if (itens.length === 0) {
+        alvo.innerHTML = '<p class="vazio-mini">' + textoVazio + '</p>';
+        return;
+      }
+      let html = itens.slice(0, maximo).join("");
+      if (itens.length > maximo) {
+        html += '<p class="vazio-mini">e mais ' + (itens.length - maximo) + ' na página de Serviços</p>';
+      }
+      alvo.innerHTML = html;
+    }
+
+    function itemServico(s, status) {
+      return '<div class="item-mini status-' + status + '">' +
+        '<strong>' + escapar(s.cliente) + '</strong>' +
+        '<span>' + escapar(s.descricao) + '</span>' +
+        '<small>Prazo: ' + formatarData(s.prazo) + ' · ' + formatarMoeda(s.valor) + '</small>' +
+      '</div>';
+    }
+
+    function itemCliente(c) {
+      return '<div class="item-mini">' +
+        '<strong>' + escapar(c.cliente) + ' <span class="origem origem-' + c.origem.toLowerCase() + '">' + escapar(c.origem) + '</span></strong>' +
+        '<span>' + escapar(c.endereco) + '</span>' +
+        '<small>Montador: ' + escapar(c.montador) + '</small>' +
+      '</div>';
+    }
+
+    preencher("lista-atrasados", atrasados.map(s => itemServico(s, "atrasado")), "Nenhum serviço em atraso. 🎉", 5);
+    preencher("lista-proximos", pendentes.map(s => itemServico(s, "pendente")), "Nenhum serviço pendente no momento.", 5);
+    preencher("lista-hoje", clientesHoje.map(itemCliente), "Nenhum cliente cadastrado para hoje.", 6);
   </script>
 </body>
 </html>

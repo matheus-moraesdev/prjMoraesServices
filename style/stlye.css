@@ -79,7 +79,7 @@ input, select, textarea {
 .btn-pequeno { padding: 6px 12px; font-size: .85rem; }
 
 /* ==========================================================
-   CABEÇALHO E MENU DO SISTEMA
+   CABEÇALHO E MENU (sempre visível)
    ========================================================== */
 .cabecalho {
   background: var(--primaria);
@@ -106,29 +106,25 @@ input, select, textarea {
 .menu a:hover { background: rgba(255, 255, 255, .15); }
 .menu a.ativo { background: #fff; color: var(--azul-escuro); font-weight: 600; }
 
-/* Botão do menu (só aparece no celular) */
-.btn-menu {
-  display: none;
-  font: inherit;
-  padding: 8px 14px;
-  border: 1px solid rgba(255, 255, 255, .45);
-  border-radius: var(--raio);
-  background: transparent;
-  color: #fff;
-  cursor: pointer;
-}
-
 .conteudo { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
 .conteudo h1 { font-size: 1.6rem; margin-bottom: 20px; }
 
 /* ==========================================================
    PÁGINA INICIAL
    ========================================================== */
-.boas-vindas { margin-bottom: 28px; }
-.boas-vindas h1 { font-size: 2rem; margin-bottom: 8px; }
-.boas-vindas p { color: var(--texto-suave); font-size: 1.05rem; }
+.hero {
+  background: var(--azul-escuro);
+  color: #fff;
+  border-radius: var(--raio);
+  padding: 28px;
+  margin-bottom: 24px;
+}
+.hero h1 { font-size: 2rem; margin-bottom: 6px; }
+.hero p { color: rgba(255, 255, 255, .85); font-size: 1.05rem; }
 
-.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.titulo-secao { font-size: 1.1rem; margin-bottom: 12px; }
+
+.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 28px; }
 
 .cartao-pagina {
   display: block;
@@ -140,13 +136,9 @@ input, select, textarea {
   text-decoration: none;
   color: var(--texto);
 }
-.cartao-pagina:hover {
-  transition: 0.5s;
-  box-shadow: 0 4px 14px rgba(15, 35, 71, .12);
-  transform: translateY(-5%);
-}
+.cartao-pagina:hover { border-color: var(--primaria); box-shadow: 0 4px 14px rgba(15, 35, 71, .12); }
 .cartao-icone { display: block; font-size: 1.8rem; margin-bottom: 8px; }
-.cartao-pagina h2 { font-size: 1.2rem; margin-bottom: 6px; }
+.cartao-pagina h3 { font-size: 1.2rem; margin-bottom: 6px; }
 .cartao-pagina p { color: var(--texto-suave); font-size: .95rem; margin-bottom: 12px; }
 .cartao-info {
   display: inline-block;
@@ -157,6 +149,23 @@ input, select, textarea {
   padding: 4px 10px;
   border-radius: 999px;
 }
+
+/* Painéis da página inicial */
+.paineis { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.paineis .caixa { margin-bottom: 0; }
+
+.item-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid var(--borda);
+  border-left-width: 6px;
+  border-radius: var(--raio);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.item-mini small { color: var(--texto-suave); }
+.vazio-mini { color: var(--texto-suave); font-size: .9rem; padding: 6px 0; }
 
 /* ==========================================================
    PAINEL (cartões de resumo)
@@ -174,6 +183,7 @@ input, select, textarea {
 .resumo-item.pendente { border-left-color: var(--pendente-borda); }
 .resumo-item.concluido { border-left-color: var(--concluido-borda); }
 .resumo-item.atraso { border-left-color: var(--atraso-borda); }
+.resumo-item.neutro { border-left-color: var(--primaria); }
 
 /* ==========================================================
    CAIXAS E FORMULÁRIO EM LINHA
@@ -265,13 +275,13 @@ td.numero, th.numero { text-align: right; white-space: nowrap; }
   .servico { grid-template-columns: 1fr; }
   .servico .acoes { justify-content: flex-start; }
 
-  /* Menu vira botão no celular */
-  .btn-menu { display: inline-block; }
-  .menu { display: none; width: 100%; flex-direction: column; order: 3; }
-  .menu.aberto { display: flex; }
-  .menu a { border: 1px solid rgba(255, 255, 255, .35); padding: 12px 14px; }
+  /* Menu em duas colunas, sempre visível */
+  .cabecalho-interno { flex-direction: column; align-items: flex-start; }
+  .menu { width: 100%; }
+  .menu a { flex: 1 1 calc(50% - 8px); text-align: center; border: 1px solid rgba(255, 255, 255, .35); }
 
-  .boas-vindas h1 { font-size: 1.6rem; }
+  .hero { padding: 22px; }
+  .hero h1 { font-size: 1.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -286,4 +296,3 @@ td.numero, th.numero { text-align: right; white-space: nowrap; }
   body { background: #fff; }
   .caixa, .resumo-item { border-color: #999; }
 }
-
