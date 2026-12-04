@@ -76,6 +76,7 @@
     </div>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/javaScript/app.js"></script>
   <script>
     // Saudação com a data de hoje
@@ -86,36 +87,63 @@
     dataTexto = dataTexto.charAt(0).toUpperCase() + dataTexto.slice(1);
     document.getElementById("saudacao").textContent = saudacao + "! Hoje é " + dataTexto + ".";
 
-    // Dados
-    const servicos = Servicos.todos();
+    (async function() {
+
+    // Verifica se o usuário está autenticado
+    const acessoPermitido = await exigirLogin();
+
+    if (!acessoPermitido) return;
+
+    // Busca os dados no Supabase
+    const servicos = await Servicos.todos();
+    const acompanhamentos = await Acompanhamento.todos();
+    const gastos = await Gastos.todos();
+
+    // Organiza os serviços
     const atrasados = servicos.filter(s => Servicos.status(s) === "atrasado")
       .sort((a, b) => (a.prazo || "").localeCompare(b.prazo || ""));
+
     const pendentes = servicos.filter(s => Servicos.status(s) === "pendente")
       .sort((a, b) => (a.prazo || "").localeCompare(b.prazo || ""));
+
     const concluidos = servicos.filter(s => Servicos.status(s) === "concluido");
-    const clientesHoje = Acompanhamento.todos().filter(c => c.data === hojeISO());
-    const totalGasto = Gastos.todos().reduce((soma, g) => soma + Number(g.valor), 0);
+
+    const clientesHoje = acompanhamentos.filter(c => c.data === hojeISO());
+
+    const totalGasto = gastos.reduce((soma, g) => soma + Number(g.valor), 0);
 
     // Números do resumo e dos cartões
     document.getElementById("qtd-pendente").textContent = pendentes.length;
     document.getElementById("qtd-atrasado").textContent = atrasados.length;
     document.getElementById("qtd-concluido").textContent = concluidos.length;
     document.getElementById("qtd-hoje").textContent = clientesHoje.length;
-    document.getElementById("info-servicos").textContent = "Total de serviços: " + servicos.length;
-    document.getElementById("info-acompanhamento").textContent = "Clientes hoje: " + clientesHoje.length;
-    document.getElementById("info-gastos").textContent = "Total gasto: " + formatarMoeda(totalGasto);
 
-    // Monta uma lista pequena (itens já em HTML)
+    document.getElementById("info-servicos").textContent =
+      "Total de serviços: " + servicos.length;
+
+    document.getElementById("info-acompanhamento").textContent =
+      "Clientes hoje: " + clientesHoje.length;
+
+    document.getElementById("info-gastos").textContent =
+      "Total gasto: " + formatarMoeda(totalGasto);
+
+    // Monta as listas
     function preencher(id, itens, textoVazio, maximo) {
       const alvo = document.getElementById(id);
+
       if (itens.length === 0) {
         alvo.innerHTML = '<p class="vazio-mini">' + textoVazio + '</p>';
         return;
       }
+
       let html = itens.slice(0, maximo).join("");
+
       if (itens.length > maximo) {
-        html += '<p class="vazio-mini">e mais ' + (itens.length - maximo) + ' na página de Serviços</p>';
+        html += '<p class="vazio-mini">e mais ' +
+          (itens.length - maximo) +
+          ' na página de Serviços</p>';
       }
+
       alvo.innerHTML = html;
     }
 
@@ -123,21 +151,42 @@
       return '<div class="item-mini status-' + status + '">' +
         '<strong>' + escapar(s.cliente) + '</strong>' +
         '<span>' + escapar(s.descricao) + '</span>' +
-        '<small>Prazo: ' + formatarData(s.prazo) + ' · ' + formatarMoeda(s.valor) + '</small>' +
+        '<small>Prazo: ' + formatarData(s.prazo) +
+        ' · ' + formatarMoeda(s.valor) + '</small>' +
       '</div>';
     }
 
     function itemCliente(c) {
       return '<div class="item-mini">' +
-        '<strong>' + escapar(c.cliente) + ' <span class="origem origem-' + c.origem.toLowerCase() + '">' + escapar(c.origem) + '</span></strong>' +
+        '<strong>' + escapar(c.cliente) +
+        ' <span class="origem origem-' + c.origem.toLowerCase() + '">' +
+        escapar(c.origem) + '</span></strong>' +
         '<span>' + escapar(c.endereco) + '</span>' +
         '<small>Montador: ' + escapar(c.montador) + '</small>' +
       '</div>';
     }
 
-    preencher("lista-atrasados", atrasados.map(s => itemServico(s, "atrasado")), "Nenhum serviço em atraso. 🎉", 5);
-    preencher("lista-proximos", pendentes.map(s => itemServico(s, "pendente")), "Nenhum serviço pendente no momento.", 5);
-    preencher("lista-hoje", clientesHoje.map(itemCliente), "Nenhum cliente cadastrado para hoje.", 6);
-  </script>
+    preencher(
+      "lista-atrasados",
+      atrasados.map(s => itemServico(s, "atrasado")),
+      "Nenhum serviço em atraso. 🎉",
+      5
+    );
+
+    preencher(
+      "lista-proximos",
+      pendentes.map(s => itemServico(s, "pendente")),
+      "Nenhum serviço pendente no momento.",
+      5
+    );
+
+    preencher(
+      "lista-hoje",
+      clientesHoje.map(itemCliente),
+      "Nenhum cliente cadastrado para hoje.",
+      6
+    );
+
+})();
 </body>
 </html>

@@ -82,97 +82,195 @@
     </section>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/javaScript/app.js"></script>
   <script>
-    montarCabecalho("gastos");
+    (async function() {
 
-    document.getElementById("data-gasto").value = hojeISO();
-    const rotulos = { pendente: "Pendente", atrasado: "Em atraso", concluido: "Concluído" };
+      // Verifica o acesso
+      const acessoPermitido = await exigirLogin();
+      if (!acessoPermitido) return;
 
-    function desenhar() {
-      const servicos = Servicos.todos();
+      montarCabecalho("gastos");
 
-      // Lista de serviços no formulário
-      const select = document.getElementById("servico");
-      const selecionado = select.value;
-      select.innerHTML = servicos.map(s =>
-        '<option value="' + s.id + '">' + escapar(s.cliente) + ' — ' + escapar(s.descricao) + '</option>'
-      ).join("");
-      if (selecionado) select.value = selecionado;
-      document.getElementById("aviso-sem-servico").style.display = servicos.length ? "none" : "";
-      document.getElementById("form-gasto").style.display = servicos.length ? "" : "none";
+      document.getElementById("data-gasto").value = hojeISO();
 
-      // Tabela de resumo
-      let totalCobrado = 0, totalGasto = 0;
-      const linhas = servicos.map(s => {
-        const gasto = Gastos.totalDoServico(s.id);
-        const cobrado = Number(s.valor) || 0;
-        const sobra = cobrado - gasto;
-        totalCobrado += cobrado;
-        totalGasto += gasto;
-        const st = Servicos.status(s);
-        return (
-          '<tr>' +
-            '<td>' + escapar(s.cliente) + '<br><span class="detalhes">' + escapar(s.descricao) + '</span></td>' +
-            '<td><span class="etiqueta status-' + st + '" style="margin-left:0">' + rotulos[st] + '</span></td>' +
-            '<td class="numero">' + formatarMoeda(cobrado) + '</td>' +
-            '<td class="numero">' + formatarMoeda(gasto) + '</td>' +
-            '<td class="numero ' + (sobra >= 0 ? "lucro-positivo" : "lucro-negativo") + '">' + formatarMoeda(sobra) + '</td>' +
-          '</tr>'
-        );
+      const rotulos = {
+        pendente: "Pendente",
+        atrasado: "Em atraso",
+        concluido: "Concluído"
+      };
+
+      // Atualiza a página
+      async function desenhar() {
+
+        const servicos = await Servicos.todos();
+        const gastos = await Gastos.todos();
+
+        // Lista de serviços no formulário
+        const select = document.getElementById("servico");
+        const selecionado = select.value;
+
+        select.innerHTML = servicos.map(s =>
+          '<option value="' + s.id + '">' +
+            escapar(s.cliente) + ' — ' + escapar(s.descricao) +
+          '</option>'
+        ).join("");
+
+        if (selecionado) select.value = selecionado;
+
+        document.getElementById("aviso-sem-servico").style.display =
+          servicos.length ? "none" : "";
+
+        document.getElementById("form-gasto").style.display =
+          servicos.length ? "" : "none";
+
+        // Funções auxiliares para os gastos
+        function gastosDoServico(servicoId) {
+          return gastos.filter(g => g.servicoId === servicoId);
+        }
+
+        function totalDoServico(servicoId) {
+          return gastosDoServico(servicoId).reduce(
+            (soma, g) => soma + Number(g.valor),
+            0
+          );
+        }
+
+        // Tabela de resumo
+        let totalCobrado = 0;
+        let totalGasto = 0;
+
+        const linhas = servicos.map(s => {
+
+          const gasto = totalDoServico(s.id);
+          const cobrado = Number(s.valor) || 0;
+          const sobra = cobrado - gasto;
+
+          totalCobrado += cobrado;
+          totalGasto += gasto;
+
+          const st = Servicos.status(s);
+
+          return (
+            '<tr>' +
+              '<td>' + escapar(s.cliente) +
+                '<br><span class="detalhes">' +
+                escapar(s.descricao) + '</span></td>' +
+
+              '<td><span class="etiqueta status-' + st +
+                '" style="margin-left:0">' +
+                rotulos[st] + '</span></td>' +
+
+              '<td class="numero">' + formatarMoeda(cobrado) + '</td>' +
+              '<td class="numero">' + formatarMoeda(gasto) + '</td>' +
+
+              '<td class="numero ' +
+                (sobra >= 0 ? "lucro-positivo" : "lucro-negativo") +
+                '">' + formatarMoeda(sobra) + '</td>' +
+            '</tr>'
+          );
+        });
+
+        document.getElementById("tabela-resumo").innerHTML =
+          linhas.length
+            ? linhas.join("")
+            : '<tr><td colspan="5" class="vazio">Nenhum serviço cadastrado.</td></tr>';
+
+        const sobraTotal = totalCobrado - totalGasto;
+
+        document.getElementById("rodape-resumo").innerHTML =
+          linhas.length
+            ? '<tr><th>Total</th><th></th>' +
+              '<th class="numero">' + formatarMoeda(totalCobrado) + '</th>' +
+              '<th class="numero">' + formatarMoeda(totalGasto) + '</th>' +
+              '<th class="numero ' +
+                (sobraTotal >= 0 ? "lucro-positivo" : "lucro-negativo") +
+                '">' + formatarMoeda(sobraTotal) + '</th></tr>'
+            : "";
+
+        // Detalhes agrupados por serviço
+        const detalhes = servicos
+          .filter(s => gastosDoServico(s.id).length > 0)
+          .map(s => {
+
+            const itens = gastosDoServico(s.id).sort(
+              (a, b) => (b.data || "").localeCompare(a.data || "")
+            );
+
+            return (
+              '<div class="grupo-gastos">' +
+
+                '<h3><span>' +
+                  escapar(s.cliente) + ' — ' +
+                  escapar(s.descricao) +
+                '</span>' +
+
+                '<span>' +
+                  formatarMoeda(totalDoServico(s.id)) +
+                '</span></h3>' +
+
+                '<div class="tabela-rolagem"><table><tbody>' +
+
+                  itens.map(g =>
+                    '<tr>' +
+                      '<td>' + formatarData(g.data) + '</td>' +
+                      '<td>' + escapar(g.item) + '</td>' +
+                      '<td class="numero">' + formatarMoeda(g.valor) + '</td>' +
+                      '<td class="numero">' +
+                        '<button class="btn btn-claro btn-pequeno" data-remover="' +
+                          g.id + '">Excluir</button>' +
+                      '</td>' +
+                    '</tr>'
+                  ).join("") +
+
+                '</tbody></table></div>' +
+              '</div>'
+            );
+          });
+
+        document.getElementById("detalhes").innerHTML =
+          detalhes.length
+            ? detalhes.join("")
+            : '<p class="vazio">Nenhum gasto registrado ainda.</p>';
+      }
+
+      // Cadastro de gastos
+      document.getElementById("form-gasto").addEventListener("submit", async (e) => {
+
+        e.preventDefault();
+
+        await Gastos.adicionar({
+          servicoId: document.getElementById("servico").value,
+          item: document.getElementById("item").value.trim(),
+          valor: Number(document.getElementById("valor-gasto").value) || 0,
+          data: document.getElementById("data-gasto").value
+        });
+
+        document.getElementById("item").value = "";
+        document.getElementById("valor-gasto").value = "";
+
+        await desenhar();
       });
-      document.getElementById("tabela-resumo").innerHTML =
-        linhas.length ? linhas.join("") : '<tr><td colspan="5" class="vazio">Nenhum serviço cadastrado.</td></tr>';
 
-      const sobraTotal = totalCobrado - totalGasto;
-      document.getElementById("rodape-resumo").innerHTML = linhas.length
-        ? '<tr><th>Total</th><th></th><th class="numero">' + formatarMoeda(totalCobrado) + '</th>' +
-          '<th class="numero">' + formatarMoeda(totalGasto) + '</th>' +
-          '<th class="numero ' + (sobraTotal >= 0 ? "lucro-positivo" : "lucro-negativo") + '">' + formatarMoeda(sobraTotal) + '</th></tr>'
-        : "";
+      // Exclusão de gastos
+      document.getElementById("detalhes").addEventListener("click", async (e) => {
 
-      // Detalhes agrupados por serviço
-      const detalhes = servicos.filter(s => Gastos.doServico(s.id).length > 0).map(s => {
-        const itens = Gastos.doServico(s.id).sort((a, b) => (b.data || "").localeCompare(a.data || ""));
-        return (
-          '<div class="grupo-gastos">' +
-            '<h3><span>' + escapar(s.cliente) + ' — ' + escapar(s.descricao) + '</span>' +
-            '<span>' + formatarMoeda(Gastos.totalDoServico(s.id)) + '</span></h3>' +
-            '<div class="tabela-rolagem"><table><tbody>' +
-            itens.map(g =>
-              '<tr><td>' + formatarData(g.data) + '</td><td>' + escapar(g.item) + '</td>' +
-              '<td class="numero">' + formatarMoeda(g.valor) + '</td>' +
-              '<td class="numero"><button class="btn btn-claro btn-pequeno" data-remover="' + g.id + '">Excluir</button></td></tr>'
-            ).join("") +
-            '</tbody></table></div>' +
-          '</div>'
-        );
+        const btn = e.target.closest("button[data-remover]");
+
+        if (!btn) return;
+
+        if (!confirm("Deseja excluir este gasto?")) return;
+
+        await Gastos.remover(btn.dataset.remover);
+
+        await desenhar();
       });
-      document.getElementById("detalhes").innerHTML =
-        detalhes.length ? detalhes.join("") : '<p class="vazio">Nenhum gasto registrado ainda.</p>';
-    }
 
-    document.getElementById("form-gasto").addEventListener("submit", (e) => {
-      e.preventDefault();
-      Gastos.adicionar({
-        servicoId: document.getElementById("servico").value,
-        item: document.getElementById("item").value.trim(),
-        valor: Number(document.getElementById("valor-gasto").value) || 0,
-        data: document.getElementById("data-gasto").value
-      });
-      document.getElementById("item").value = "";
-      document.getElementById("valor-gasto").value = "";
-      desenhar();
-    });
+      // Carrega os dados
+      await desenhar();
 
-    document.getElementById("detalhes").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-remover]");
-      if (!btn) return;
-      Gastos.remover(btn.dataset.remover);
-      desenhar();
-    });
-
-    desenhar();
-  </script>
+    })();
+</script>
 </body>
 </html>
