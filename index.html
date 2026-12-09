@@ -47,7 +47,7 @@
 
             mensagem.textContent = "Verificando acesso...";
 
-            const { error } = await supabase.auth.signInWithPassword({
+            const { error } = await clienteSupabase.auth.signInWithPassword({
                 email: email,
                 password: senha
             });
@@ -57,8 +57,7 @@
                 return;
             }
 
-            window.location.href = "./home.html";
-
+            window.location.replace("./home.html");
         });
     </script>
 
