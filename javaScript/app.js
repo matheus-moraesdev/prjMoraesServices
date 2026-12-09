@@ -9,7 +9,7 @@
 const SUPABASE_URL = "https://zcihvynvxpobtrsvfuph.supabase.co";
 const SUPABASE_KEY = "sb_publishable_maXr9XJMGEStkk_VJGqNog_B0_qEA1y";
 
-const supabase = window.supabase.createClient(
+const clienteSupabase = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
@@ -19,16 +19,16 @@ const supabase = window.supabase.createClient(
 async function exigirLogin() {
     const paginaAtual = location.pathname.split("/").pop();
 
-   if (paginaAtual === "index.html") {
-    return true;
-}
+    if (paginaAtual === "index.html") {
+        return true;
+    }
 
-    const { data, error } = await supabase.auth.getSession();
+    const { data, error } = await clienteSupabase.auth.getSession();
 
     if (error || !data.session) {
         const destino = location.pathname.includes("/pages/")
-                ? "../index.html"
-                : "./index.html";
+            ? "../index.html"
+            : "./index.html";
 
         window.location.replace(destino);
         return false;
@@ -38,17 +38,17 @@ async function exigirLogin() {
 }
 
 async function fazerLogout() {
-    await supabase.auth.signOut();
+    await clienteSupabase.auth.signOut();
 
     const destino = location.pathname.includes("/pages/")
-        ? "../login.html"
-        : "./login.html";
+        ? "../index.html"
+        : "./index.html";
 
     window.location.replace(destino);
 }
 
 async function usuarioAtual() {
-    const { data, error } = await supabase.auth.getUser();
+    const { data, error } = await clienteSupabase.auth.getUser();
 
     if (error || !data.user) {
         throw new Error("Usuário não autenticado.");
@@ -102,7 +102,7 @@ function escapar(texto) {
 const Servicos = {
 
     async todos() {
-        const { data, error } = await supabase
+        const { data, error } = await clienteSupabase
             .from("servicos")
             .select("*");
 
@@ -114,7 +114,7 @@ const Servicos = {
     async adicionar(dados) {
         const usuario = await usuarioAtual();
 
-        const { data, error } = await supabase
+        const { data, error } = await clienteSupabase
             .from("servicos")
             .insert({
                 user_id: usuario.id,
@@ -133,7 +133,7 @@ const Servicos = {
     },
 
     async atualizar(id, mudancas) {
-        const { data, error } = await supabase
+        const { data, error } = await clienteSupabase
             .from("servicos")
             .update(mudancas)
             .eq("id", id)
@@ -146,7 +146,7 @@ const Servicos = {
     },
 
     async remover(id) {
-        const { error } = await supabase
+        const { error } = await clienteSupabase
             .from("servicos")
             .delete()
             .eq("id", id);
@@ -170,7 +170,7 @@ const Servicos = {
 const Gastos = {
 
     async todos() {
-        const { data, error } = await supabase
+        const { data, error } = await clienteSupabase
             .from("gastos")
             .select("*");
 
@@ -185,7 +185,7 @@ const Gastos = {
     async adicionar(dados) {
         const usuario = await usuarioAtual();
 
-        const { data, error } = await supabase
+        const { data, error } = await clienteSupabase
             .from("gastos")
             .insert({
                 user_id: usuario.id,
@@ -206,7 +206,7 @@ const Gastos = {
     },
 
     async remover(id) {
-        const { error } = await supabase
+        const { error } = await clienteSupabase
             .from("gastos")
             .delete()
             .eq("id", id);
@@ -235,7 +235,7 @@ const Gastos = {
 const Acompanhamento = {
 
     async todos() {
-        const { data, error } = await supabase
+        const { data, error } = await clienteSupabase
             .from("acompanhamento")
             .select("*");
 
@@ -247,7 +247,7 @@ const Acompanhamento = {
     async adicionar(dados) {
         const usuario = await usuarioAtual();
 
-        const { data, error } = await supabase
+        const { data, error } = await clienteSupabase
             .from("acompanhamento")
             .insert({
                 user_id: usuario.id,
@@ -267,7 +267,7 @@ const Acompanhamento = {
     },
 
     async remover(id) {
-        const { error } = await supabase
+        const { error } = await clienteSupabase
             .from("acompanhamento")
             .delete()
             .eq("id", id);
@@ -280,9 +280,9 @@ const Acompanhamento = {
 
 const MENU_HTML =
     '<div class="cabecalho-interno">' +
-        '<a class="logo" href="index.html">Moraes Services</a>' +
+        '<a class="logo" href="home.html">Moraes Services</a>' +
         '<nav class="menu" aria-label="Menu principal">' +
-            '<a href="index.html">Início</a>' +
+            '<a href="home.html">Início</a>' +
             '<a href="servicos.html">Serviços</a>' +
             '<a href="acompanhamento.html">Acompanhamento diário</a>' +
             '<a href="gastos.html">Gastos</a>' +
@@ -298,7 +298,7 @@ function montarCabecalho() {
 
     const atual = decodeURIComponent(
         location.pathname.split("/").pop()
-    ) || "index.html";
+    ) || "home.html";
 
     document.querySelectorAll(".menu a").forEach(a => {
         const ativo = a.getAttribute("href") === atual;
