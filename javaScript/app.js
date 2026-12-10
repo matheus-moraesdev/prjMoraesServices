@@ -278,14 +278,18 @@ const Acompanhamento = {
 
 /* ---------- Menu ---------- */
 
+const CAMINHO_BASE = location.pathname.includes("/prjMoraesServices/")
+    ? "/prjMoraesServices/"
+    : "/";
+
 const MENU_HTML =
     '<div class="cabecalho-interno">' +
-        '<a class="logo" href="home.html">Moraes Services</a>' +
+        '<a class="logo" href="' + CAMINHO_BASE + 'home.html">Moraes Services</a>' +
         '<nav class="menu" aria-label="Menu principal">' +
-            '<a href="home.html">Início</a>' +
-            '<a href="servicos.html">Serviços</a>' +
-            '<a href="acompanhamento.html">Acompanhamento diário</a>' +
-            '<a href="gastos.html">Gastos</a>' +
+            '<a href="' + CAMINHO_BASE + 'home.html">Início</a>' +
+            '<a href="' + CAMINHO_BASE + 'pages/servicos.html">Serviços</a>' +
+            '<a href="' + CAMINHO_BASE + 'pages/acompanhamento.html">Acompanhamento diário</a>' +
+            '<a href="' + CAMINHO_BASE + 'pages/gastos.html">Gastos</a>' +
         '</nav>' +
     '</div>';
 
@@ -301,7 +305,8 @@ function montarCabecalho() {
     ) || "home.html";
 
     document.querySelectorAll(".menu a").forEach(a => {
-        const ativo = a.getAttribute("href") === atual;
+        const destino = a.getAttribute("href").split("/").pop();
+        const ativo = destino === atual;
 
         a.classList.toggle("ativo", ativo);
 
