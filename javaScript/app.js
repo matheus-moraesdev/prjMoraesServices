@@ -278,9 +278,7 @@ const Acompanhamento = {
 
 /* ---------- Menu ---------- */
 
-const CAMINHO_BASE = location.pathname.includes("/prjMoraesServices/")
-    ? "/prjMoraesServices/"
-    : "/";
+const CAMINHO_BASE = "/prjMoraesServices/";
 
 const MENU_HTML =
     '<div class="cabecalho-interno">' +
