@@ -73,7 +73,7 @@ input, select, textarea {
   color: #fff;
   cursor: pointer;
 }
-.btn:hover { background: var(--primaria-hover); }
+.btn:hover { background: var(--primaria-hover);  transition: 0.5s;}
 .btn-claro { background: transparent; color: var(--primaria); border: 1px solid var(--borda); }
 .btn-claro:hover { background: var(--fundo); }
 .btn-pequeno { padding: 6px 12px; font-size: .85rem; }
@@ -160,6 +160,7 @@ input, select, textarea {
 /* Painéis da página inicial */
 .paineis { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
 .paineis .caixa { margin-bottom: 0; }
+.caixa:hover{transition: 0.5s; transform: translateY(-2.5%);  box-shadow: 0 4px 14px rgba(15, 35, 71, .12);}
 
 .item-mini {
   display: flex;
@@ -332,7 +333,10 @@ td.numero, th.numero { text-align: right; white-space: nowrap; }
    BOTÃO DE EXCLUIR (vermelho)
    ========================================================== */
 .btn-perigo { background: var(--atraso-borda); color: #fff; }
-.btn-perigo:hover { background: #b3261e; }
+.btn-perigo:hover { 
+  background: #b3261e; 
+  transition: 0.5s 
+} 
 
 
 /* ==========================================================
@@ -414,6 +418,7 @@ td.numero, th.numero { text-align: right; white-space: nowrap; }
 
 .login-container button:hover {
     background: #3b82f6;
+    transition: 0.5s;
 }
 
 .login-container #mensagem {

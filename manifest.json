@@ -1,0 +1,10 @@
+{
+  "name": "Moraes Services",
+  "short_name": "Moraes",
+  "description": "Sistema de gerenciamento Moraes Services",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#243b6b"
+}
