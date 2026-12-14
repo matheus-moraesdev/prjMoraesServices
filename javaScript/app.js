@@ -315,3 +315,22 @@ function montarCabecalho() {
 }
 
 document.addEventListener("DOMContentLoaded", montarCabecalho);
+
+
+const BASE_PWA = location.pathname.includes("/prjMoraesServices/")
+    ? "/prjMoraesServices/"
+    : "/";
+
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register(
+            BASE_PWA + "service-worker.js"
+        )
+        .then(() => {
+            console.log("Aplicativo preparado para instalação!");
+        })
+        .catch(erro => {
+            console.error("Erro ao registrar o Service Worker:", erro);
+        });
+    });
+}
